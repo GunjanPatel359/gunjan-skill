@@ -1,0 +1,17 @@
+{
+  "name": "gunjan",
+  "owner": {
+    "name": "Gunjan Patel",
+    "url": "https://github.com/GunjanPatel359"
+  },
+  "description": "Gunjan Patel's agent skills, as an installable Claude Code plugin.",
+  "plugins": [
+    {
+      "name": "gunjan-skills",
+      "source": "./",
+      "description": "Small skills that keep generated code the way I write it.",
+      "category": "engineering",
+      "keywords": ["skills", "engineering", "comments", "code-style"]
+    }
+  ]
+}

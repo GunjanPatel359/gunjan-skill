@@ -1,0 +1,14 @@
+{
+  "name": "gunjan-skills",
+  "version": "0.1.0",
+  "description": "Gunjan Patel's agent skills: small rules that keep generated code the way I write it.",
+  "author": {
+    "name": "Gunjan Patel",
+    "url": "https://github.com/GunjanPatel359"
+  },
+  "repository": "https://github.com/GunjanPatel359/gunjan-skill",
+  "keywords": ["skills", "engineering", "comments", "code-style"],
+  "skills": [
+    "./skills/engineering/short-comments"
+  ]
+}
