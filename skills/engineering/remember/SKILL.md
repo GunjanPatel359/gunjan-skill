@@ -1,56 +1,69 @@
 ---
 name: remember
-description: Use when the user types /remember, when starting work in a git repo, and whenever a decision is made while working - the user rules on something, a commit or feature is dropped or kept, one approach is chosen over another, a default is picked, or a later session would otherwise re-ask or redo it.
+description: Use when the user types /remember, when starting work in a git repo, and whenever a decision is made while working - the user rules on something, a commit or feature is dropped or kept, one approach is chosen over another, a default is picked, something was tried and ruled out, or a later session would otherwise re-ask or redo it.
 ---
 
-# Remember: the repo's decision trail
+# Remember: decisions in the repo's trail, out of git
 
-Every repo keeps one decision trail at `.remember/decisions.md` in its root. It is local to this clone and never committed. Sessions read it before working and add to it while working, so a decision is made once.
+Each repo keeps its decisions the way burrow-G does, with the `trail` CLI (`npm i -g @trailhq/trail-code`):
 
-## Where it lives
+| Part | Where | What |
+|---|---|---|
+| Code map | `.trail/cache/` | built by `trail build`, read by `trail ask` |
+| Decisions | `.trail/learnings/` | one markdown file per decision, written by `trail note` |
 
-| What | Value |
-|---|---|
-| Trail file | `<repo root>/.remember/decisions.md`, one file, newest entry last |
-| Repo root | `git rev-parse --show-toplevel` (a worktree has its own root, so its own trail) |
-| Kept out of git | the line `/.remember/` in `$(git rev-parse --git-common-dir)/info/exclude` |
+Unlike burrow-G, nothing is committed: `.trail/` and trail's `.claude/settings*.json` are listed in the repo's local exclude file, so git never sees them.
 
-Never add it to `.gitignore`: that file is tracked, so the change would land in a commit.
+## Set up (once per repo)
 
-## Set up (first use in a repo)
+Check first: `test -d "$(git rev-parse --show-toplevel)/.trail/learnings"`. If it is missing:
 
 ```bash
 root=$(git rev-parse --show-toplevel)
 exclude="$(git rev-parse --git-common-dir)/info/exclude"
-mkdir -p "$root/.remember"
-grep -qxF '/.remember/' "$exclude" || echo '/.remember/' >> "$exclude"
-[ -f "$root/.remember/decisions.md" ] || printf '# Decisions: %s\n' "$(basename "$root")" > "$root/.remember/decisions.md"
-git -C "$root" check-ignore -q .remember/decisions.md && echo "trail ignored by git"
+for line in /.trail/ /.claude/settings.json /.claude/settings.local.json; do
+  grep -qxF "$line" "$exclude" || echo "$line" >> "$exclude"
+done
+git -C "$root" ls-files --error-unmatch .claude/settings.json 2>/dev/null && echo "STOP: settings.json is tracked"
+cd "$root" && trail init --team --no-agents --no-global .
+git -C "$root" status --short   # must show nothing new
 ```
 
-`git rev-parse --git-common-dir` is relative inside the main checkout and absolute in a worktree; both work from the repo root.
+- Exclude before `init`, or `init` leaves files git can see.
+- `--team` puts learnings inside the repo; `--just-me` would put them in `~/.trail` instead.
+- If the repo tracks `.claude/settings.json`, stop and ask the user: `init` would change a committed file.
+- Never edit `.gitignore` for this. It is tracked, so the change would land in a commit.
 
 ## When
 
-1. **Starting work in a repo:** read `.remember/decisions.md` if it exists. Follow what it says; if the user now asks for the opposite, point at the entry before changing course.
-2. **While working, without being asked:** add an entry as soon as a decision is made. A decision is: a user ruling, something dropped or kept, an approach chosen over another, a default picked, a scope drawn.
-3. **`/remember <text>`:** record that text as an entry.
-4. **`/remember` alone:** add every decision from this session that is not in the trail yet, then list what was added.
+1. **Starting work in a repo:** run `trail ask "<the task>" .`. It prints the matching decisions above the code. Follow them. If the user now asks for the opposite, point at the decision before changing course.
+2. **While working, without being asked:** save a decision as soon as it is made: a user ruling, something dropped or kept, an approach chosen over another, a default picked, an attempt ruled out.
+3. **`/remember <text>`:** save that text as a decision.
+4. **`/remember` alone:** save every decision from this session that is not in `.trail/learnings/` yet, then list what was saved.
+5. **Before committing:** run `trail check .`. It flags a change that brings back something a decision ruled out.
 
-## An entry
+## Saving a decision
 
-```markdown
-## 2026-03-04 Dropped the retry wrapper around the payment client
-- Decision: calls to the payment API are not retried by the client.
-- Why: the API is not idempotent for captures, so a retry after a timeout can charge twice.
-- Instead of: three retries with backoff (kept on the branch `retry-wrapper`).
-- Decided by: user
-- Until then: a timed-out capture is reported to the caller, who checks its status before trying again.
+```bash
+trail note --title "Catalog logos only, no favicon fallback" --touches src/logo.js . <<'EOF'
+## Decided
+Connector logos come from the catalog only (`logoFor` in src/logo.js); a hand-added connector shows the plug tile. Decided by the user.
+
+## Tried and ruled out
+A website favicon fallback: OAuth servers refuse anonymous requests, so the fetch fails for most of them.
+
+## Watch out
+The UI's hand-added logo upload has no backend behind it until this changes.
+EOF
 ```
-- Heading: the date (absolute, `YYYY-MM-DD`) and the decision in a few words.
-- `Decision`, `Why`, `Instead of`, `Decided by` (user, or Claude for a ruling the user can undo) are required. `Until then` only when something is left broken or pending. Commits, files and paths go in the lines they explain.
-- Append with a heredoc (`cat >> … <<'EOF'`); never rewrite earlier entries. A reversed decision gets a new entry that names the old one.
 
-## Not in the trail
+- Title: the decision in plain words.
+- Sections: `## Decided` is required; add `## Tried and ruled out` and `## Watch out` when they have content. Say who decided (the user, or Claude for a ruling the user can undo) and why.
+- Name the code it is about (a file or `file#Symbol`) in the text and in `--touches`, so `trail ask` and `trail check` find it.
+- A reversed decision gets a new note with `--replaces <old file name>`.
+- `--always-follow` only when the user says it must hold even against a later request.
+- If trail turns a note away as a repeat, read the existing one and add only what is new.
 
-Secrets, tokens or passwords; what `git log` already says; step-by-step narration of the work.
+## Not in a decision
+
+Secrets, tokens or passwords; what `git log` already says; a transcript of the session.
