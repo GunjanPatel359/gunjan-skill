@@ -7,6 +7,7 @@ My agent skills. Each one is a small set of rules that keeps generated code the 
 | Skill | What it does |
 |---|---|
 | [`short-comments`](skills/engineering/short-comments/SKILL.md) | A comment budget for code: no comment by default, one short line when a comment says a why the code cannot. Also trims comments in existing files. |
+| [`remember`](skills/engineering/remember/SKILL.md) | A decision trail per repo in `.remember/decisions.md`, kept out of git. Read before working, added to while working, or on `/remember`. |
 
 ## Install
 
@@ -30,4 +31,5 @@ Copy the skill's folder from `skills/` into the place your agent reads skills fr
 skills/
   engineering/
     short-comments/SKILL.md
+    remember/SKILL.md
 ```
