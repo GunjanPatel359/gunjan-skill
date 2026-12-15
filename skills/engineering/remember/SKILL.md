@@ -10,7 +10,7 @@ Each repo keeps its decisions the way burrow-G does, with the `trail` CLI (`npm 
 | Part | Where | What |
 |---|---|---|
 | Code map | `.trail/cache/` | built by `trail build`, read by `trail ask` |
-| Decisions | `.trail/learnings/` | one markdown file per decision, written by `trail note` |
+| Decisions | `.trail/learnings/` | markdown written by `trail note`: one file per session, each decision a line under `
 
 Unlike burrow-G, nothing is committed: `.trail/` and trail's `.claude/settings*.json` are listed in the repo's local exclude file, so git never sees them.
 
