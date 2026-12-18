@@ -7,6 +7,7 @@ My agent skills. Each one is a small set of rules that keeps generated code the 
 | Skill | What it does |
 |---|---|
 | [`short-comments`](skills/engineering/short-comments/SKILL.md) | A comment budget for code: no comment by default, one short line when a comment says a why the code cannot. Also trims comments in existing files. |
+| [`remember`](skills/engineering/remember/SKILL.md) | Keeps every decision a session makes in the repo's `.trail/learnings/` with the [trail](https://www.npmjs.com/package/@trailhq/trail-code) CLI, out of git through the local exclude file. Read before working, checked before committing, saved on `/remember`. |
 
 ## Install
 
@@ -30,4 +31,5 @@ Copy the skill's folder from `skills/` into the place your agent reads skills fr
 skills/
   engineering/
     short-comments/SKILL.md
+    remember/SKILL.md
 ```
