@@ -7,8 +7,9 @@
     "url": "https://github.com/GunjanPatel359"
   },
   "repository": "https://github.com/GunjanPatel359/gunjan-skill",
-  "keywords": ["skills", "engineering", "comments", "code-style"],
+  "keywords": ["skills", "engineering", "comments", "code-style", "decisions"],
   "skills": [
-    "./skills/engineering/short-comments"
+    "./skills/engineering/short-comments",
+    "./skills/engineering/remember"
   ]
 }
