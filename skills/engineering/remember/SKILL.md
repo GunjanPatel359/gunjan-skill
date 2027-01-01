@@ -1,20 +1,25 @@
 ---
 name: remember
-description: Use when the user types /remember, when starting work in a git repo, and whenever a decision is made while working - the user rules on something, a commit or feature is dropped or kept, one approach is chosen over another, a default is picked, something was tried and ruled out, or a later session would otherwise re-ask or redo it.
+description: Keeps each decision in the repo's .trail/learnings/, out of git. Use when starting work in a git repo, when a decision is made (a ruling, a choice, something dropped or ruled out), or when the user types /remember.
 ---
 
 # Remember: decisions in the repo's trail, out of git
 
-Each repo keeps its decisions the way burrow-G does, with the `trail` CLI (`npm i -g @trailhq/trail-code`):
+Save each decision with the `trail` CLI (`npm i -g @trailhq/trail-code`), so that a later session does not ask again or redo what was ruled out.
 
 | Part | Where | What |
 |---|---|---|
 | Code map | `.trail/cache/` | built by `trail build`, read by `trail ask` |
-| Decisions | `.trail/learnings/` | markdown written by `trail note`: one file per session, each decision a line under `
+| Decisions | `.trail/learnings/` | markdown written by `trail note`: one file per session |
 
-Unlike burrow-G, nothing is committed: `.trail/` and trail's `.claude/settings*.json` are listed in the repo's local exclude file, so git never sees them.
+## Rules
 
-## Set up (once per repo)
+- Commit nothing from trail: `.trail/` and its `.claude/settings*.json` stay in the repo's local exclude file.
+- Keep secrets, tokens, passwords, session transcripts and what `git log` already says out of decisions.
+
+## Steps
+
+### 1. Set up, once per repo
 
 Check first: `test -d "$(git rev-parse --show-toplevel)/.trail/learnings"`. If it is missing:
 
@@ -34,15 +39,20 @@ git -C "$root" status --short   # must show nothing new
 - If the repo tracks `.claude/settings.json`, stop and ask the user: `init` would change a committed file.
 - Never edit `.gitignore` for this. It is tracked, so the change would land in a commit.
 
-## When
+Done when `.trail/learnings/` exists and `git status` shows nothing new.
 
-1. **Starting work in a repo:** run `trail ask "<the task>" .`. It prints the matching decisions above the code. Follow them. If the user now asks for the opposite, point at the decision before changing course.
-2. **While working, without being asked:** save a decision as soon as it is made: a user ruling, something dropped or kept, an approach chosen over another, a default picked, an attempt ruled out.
-3. **`/remember <text>`:** save that text as a decision.
-4. **`/remember` alone:** save every decision from this session that is not in `.trail/learnings/` yet, then list what was saved.
-5. **Before committing:** run `trail check .`. It flags a change that brings back something a decision ruled out.
+### 2. Read before you work
 
-## Saving a decision
+Run `trail ask "<the task>" .`. It prints the matching decisions above the code. Follow them. If the user now asks for the opposite, point at the decision before you change course.
+
+Done when you have read the matching decisions.
+
+### 3. Save each decision as it is made
+
+Save without being asked: a user ruling, something dropped or kept, an approach chosen over another, a default picked, an attempt ruled out.
+
+- `/remember <text>`: save that text.
+- `/remember` alone: save every decision of this session that is not saved yet, then list what you saved.
 
 ```bash
 trail note --title "Catalog logos only, no favicon fallback" --touches src/logo.js . <<'EOF'
@@ -64,6 +74,10 @@ EOF
 - `--always-follow` only when the user says it must hold even against a later request.
 - If trail turns a note away as a repeat, read the existing one and add only what is new.
 
-## Not in a decision
+Done when every decision of the session is in `.trail/learnings/`.
 
-Secrets, tokens or passwords; what `git log` already says; a transcript of the session.
+### 4. Check before you commit
+
+Run `trail check .`. It flags a change that brings back something a decision ruled out.
+
+Done when every flag is fixed or shown to the user.

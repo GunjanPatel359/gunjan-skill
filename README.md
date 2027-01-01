@@ -33,3 +33,7 @@ skills/
     short-comments/SKILL.md
     remember/SKILL.md
 ```
+
+## License
+
+[MIT](LICENSE), Copyright (c) 2026 Gunjan Patel. You may use, change and share these skills. Keep the copyright and license notice with any copy.
